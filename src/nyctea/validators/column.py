@@ -41,7 +41,7 @@ class ColumnValidator(Validator[pl.Expr, pl.Expr], ABC):
         self._validate_signature()
 
     @abstractmethod
-    def execute(self, column: pl.Expr, **kwargs: Any) -> pl.Expr:  # ty: ignore[invalid-method-override]
+    def execute(self, column: pl.Expr, **kwargs: Any) -> pl.Expr:  # ty: ignore[incompatible-method-override]
         """Execute the validator logic on a single column expression.
 
         Args:
@@ -128,7 +128,7 @@ class ColumnValidator(Validator[pl.Expr, pl.Expr], ABC):
                 original_error=e,
             ) from e
 
-    def __call__(self, column: pl.Expr, **kwargs: Any) -> pl.Expr:  # ty: ignore[invalid-method-override]
+    def __call__(self, column: pl.Expr, **kwargs: Any) -> pl.Expr:  # ty: ignore[incompatible-method-override]
         """Execute validator with purity validation.
 
         Args:

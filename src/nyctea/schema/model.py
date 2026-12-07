@@ -792,7 +792,7 @@ class SchemaModel(BaseModel):
         if problems:
             raise ConfigurationError("Schema does not verify against the registry:\n  " + "\n  ".join(problems))
 
-    def validate(  # ty: ignore[invalid-method-override]
+    def validate(  # ty: ignore[incompatible-method-override]
         self,
         df: pl.DataFrame | pl.LazyFrame,
         registry: Registry,

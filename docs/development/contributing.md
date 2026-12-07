@@ -156,7 +156,7 @@ A rule that just restates what the linter already enforces doesn't need to be th
 
 | Workflow | Job(s) | What it checks |
 | --- | --- | --- |
-| `Pre-commit` | `pre-commit` | Formatting, linting (`ruff`), types (`ty`), lockfile freshness, `uv audit`, docs formatting, `.github/workflows/*` schema |
+| `Pre-commit` | `pre-commit` | Formatting, linting (`ruff`), types (`ty`), lockfile freshness, docs formatting, `.github/workflows/*` schema |
 | `CI` | `test` | pytest, matrix across Python 3.11 to 3.14 |
 | `Build` | `build`, `install-test` | Wheel builds, passes `twine check`, installs into a clean environment, imports successfully |
 
@@ -172,7 +172,7 @@ Two more workflows run on their own schedule rather than per PR.
 Dependencies are Dependabot's job rather than a workflow's.
 It opens weekly upgrade pull requests for `uv.lock` and for the pinned action versions in `.github/workflows/`, and its security alerts read the same lockfile.
 Routine upgrades wait out the cooldown in `.github/dependabot.yml` so a version yanked soon after release never reaches the lockfile, while security updates ignore cooldown and arrive immediately.
-The `uv-audit` pre-commit hook covers the same advisories locally, before a lockfile change is ever pushed.
+Run `just secure` to scan the lockfile on demand. It is not a pre-commit hook, because a newly published advisory would then fail every open pull request regardless of what it changed.
 
 ## Environment
 
