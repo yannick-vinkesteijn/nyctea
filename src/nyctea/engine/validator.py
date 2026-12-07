@@ -5,7 +5,7 @@ it builds the pipeline for a schema, executes it against the data, and assembles
 the report. It reads the schema and never modifies it.
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -33,7 +33,7 @@ __all__ = ["DataValidator"]
 
 
 @contextmanager
-def _evaluating(what: str) -> Iterator[None]:
+def _evaluating(what: str) -> Generator[None]:
     """Turn a failure while evaluating user expressions into a `PipelineError`.
 
     Phases only build the lazy query, so a check or parser that builds correctly and

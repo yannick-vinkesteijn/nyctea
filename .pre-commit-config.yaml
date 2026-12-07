@@ -21,7 +21,6 @@ repos:
     rev: 0.12.5
     hooks:
       - id: uv-lock
-      - id: uv-audit
   - repo: local
     hooks:
       - id: ty

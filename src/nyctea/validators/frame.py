@@ -37,7 +37,7 @@ class FrameValidator(Validator[pl.LazyFrame, pl.LazyFrame], ABC):
         self._validate_signature()
 
     @abstractmethod
-    def execute(self, frame: pl.LazyFrame, **kwargs: Any) -> pl.LazyFrame:  # ty: ignore[invalid-method-override]
+    def execute(self, frame: pl.LazyFrame, **kwargs: Any) -> pl.LazyFrame:  # ty: ignore[incompatible-method-override]
         """Execute the validator logic on a LazyFrame.
 
         Args:
@@ -83,7 +83,7 @@ class FrameValidator(Validator[pl.LazyFrame, pl.LazyFrame], ABC):
                 validator_type=self.__class__.__name__,
             )
 
-    def __call__(self, frame: pl.LazyFrame, **kwargs: Any) -> pl.LazyFrame:  # ty: ignore[invalid-method-override]
+    def __call__(self, frame: pl.LazyFrame, **kwargs: Any) -> pl.LazyFrame:  # ty: ignore[incompatible-method-override]
         """Execute the validator, checking only that frames go in and come out.
 
         The shape of the result is the pipeline's concern, not each validator's.
