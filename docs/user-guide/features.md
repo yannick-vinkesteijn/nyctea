@@ -8,14 +8,36 @@ An overview of what Nyctea provides.
 
 ## Lazy by default
 
-All pipeline phases operate on Polars `LazyFrame`.
-The data is never collected inside the validator unless you set `lazy=False`.
-Error reporting uses targeted collects of only the columns it needs.
+All pipeline phases operate on Polars `LazyFrame`, and the data you get back stays lazy unless you ask for it eagerly.
 
 ```python
-result = schema.validate(df, registry)        # result.data is a LazyFrame
+result = schema.validate(df, registry)              # result.data is a LazyFrame
 result = schema.validate(df, registry, lazy=False)  # result.data is a DataFrame
 ```
+
+Validation itself is not collect-free, and it cannot be.
+Enforcing `on_failure` means knowing whether anything failed, and a report means counting what did, so both have to evaluate something.
+What Nyctea does is batch them.
+Every aggregate a run needs goes into one query instead of one query per check or column.
+
+The engine runs at most two collects: one for the aggregates and one for the error report.
+That number does not grow with the number of columns or checks.
+Each collect is its own query over the input, so a scanned source is read once per collect.
+
+| | Engine collects |
+| --- | --- |
+| Any error report mode, `summary`, `rows` or `cells` | up to 2 |
+| With observers attached to the pipeline | +1, plus one after each phase that may change the row count |
+| With `lazy=False` | +1 |
+
+Observers share one row count for per-phase metrics, so attaching several costs the same as attaching one.
+The count is taken again after a phase such as frame parsing that may add or drop rows.
+`lazy=False` costs one more to materialise the frame you asked for.
+Your own frame parsers and checks can collect too, as the `min_rows` example below does, and that work is not part of this budget.
+
+The aggregate query returns one row of reductions, but computing those reductions still reads every input row.
+The error report in `rows` and `cells` mode also materialises the indices or values of the rows that failed.
+`tests/engine/test_performance.py` guards upper bounds on these counts, so a regression fails the suite rather than going unnoticed.
 
 ## Streaming engine for internal aggregates
 
