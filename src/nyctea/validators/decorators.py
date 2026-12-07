@@ -133,7 +133,7 @@ def _dispatch(
             kind=kind,
             # Every caller decorates a plain `def`, never an arbitrary callable, so
             # __name__ is always there; Callable[..., Any] just cannot say so.
-            name=name or target.__name__,  # ty: ignore[unresolved-attribute]
+            name=name or target.__name__,  # ty: ignore[missing-attribute]
             func=target,
             description=description,
             version=version,
