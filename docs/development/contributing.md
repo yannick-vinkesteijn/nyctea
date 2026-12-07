@@ -22,6 +22,19 @@ Branch from `main`, named `<type>/<issue>-<slug>`.
 For example `fix/7-nullable-enforcement` or `ci/17-pypi`.
 `docs/`, `ci/`, and `fix/` are the types in use; use whichever fits.
 
+Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+Start with a type, an optional scope in parentheses, and a colon, then describe the change in the imperative, lowercase and without a trailing period.
+
+```
+docs: correct the collect and ingest boundary claims
+fix(registry): copy tag lists before returning them
+feat!: remove the schema-level run settings
+```
+
+Use `feat` for a new feature and `fix` for a bug fix.
+`docs`, `refactor`, `perf`, `test`, `ci`, `build` and `chore` cover the rest.
+Mark a breaking change with `!` before the colon.
+
 Keep commits scoped and the message short.
 One line describing what changed is enough.
 The why belongs in the PR description or the issue.
