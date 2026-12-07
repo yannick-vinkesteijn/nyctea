@@ -27,7 +27,7 @@ Polars-based data validation library with an extensible OOP validator architectu
 
 - **Intuitive**: `schema.validate(df, registry)`, the schema owns validation
 - **Pythonic**: clean, object-oriented design
-- **Out-of-core**: built on Polars `LazyFrame`, designed for larger-than-RAM data
+- **Out-of-core**: built on Polars `LazyFrame`, designed for larger-than-RAM data. Validation itself costs two collects of reductions, not a pass over the rows
 
 ## Installation
 

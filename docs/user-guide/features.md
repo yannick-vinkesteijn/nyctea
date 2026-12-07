@@ -8,14 +8,33 @@ An overview of what Nyctea provides.
 
 ## Lazy by default
 
-All pipeline phases operate on Polars `LazyFrame`.
-The data is never collected inside the validator unless you set `lazy=False`.
-Error reporting uses targeted collects of only the columns it needs.
+All pipeline phases operate on Polars `LazyFrame`, and the data you get back stays lazy unless you ask for it eagerly.
 
 ```python
-result = schema.validate(df, registry)        # result.data is a LazyFrame
+result = schema.validate(df, registry)              # result.data is a LazyFrame
 result = schema.validate(df, registry, lazy=False)  # result.data is a DataFrame
 ```
+
+Validation itself is not collect-free, and it cannot be.
+Enforcing `on_failure` means knowing whether anything failed, and a report means counting what did, so both have to evaluate something.
+What Nyctea avoids is scanning the data repeatedly.
+
+A run costs two collects: one for every aggregate the run needs, and one for the error report.
+The two are fixed regardless of how much data you pass.
+
+| | Collects |
+| --- | --- |
+| Any error report mode, `summary`, `rows` or `cells` | 2 |
+| With frame parsers or frame checks | 2 |
+| For each observer attached to the pipeline | +1 |
+| With `lazy=False` | +1 |
+
+An observer costs one more because per-phase metrics report a row count, which has to be counted.
+`lazy=False` costs one more to materialise the frame you asked for.
+
+The aggregate collects read reductions rather than rows, so they stay cheap on large data.
+The error report is the one that materialises values, and only for the rows that failed.
+`tests/engine/test_performance.py` pins these numbers, so a change to them fails the suite rather than going unnoticed.
 
 ## Streaming engine for internal aggregates
 

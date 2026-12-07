@@ -14,6 +14,34 @@ Schema-aware data reading functions.
 
 ::: nyctea.ingest.readers.read_parquet
 
+## What belongs here
+
+`nyctea.ingest` wraps sources Polars can scan.
+`read_csv` and `read_parquet` map to `scan_csv` and `scan_parquet`, so nothing is read until the query runs, and the out-of-core claim rests on that.
+
+Polars can scan these, so a reader for any of them would fit:
+
+```
+scan_csv   scan_parquet   scan_ipc      scan_ndjson         scan_delta
+scan_lines scan_iceberg   scan_pyarrow_dataset              scan_arrow_c_stream
+```
+
+It cannot scan these, and a reader for one would have to read the whole source into memory before validation began:
+
+```
+read_excel   read_ods   read_json   read_avro   read_database   read_database_uri
+```
+
+For JSON that is a property of the format rather than a gap in Polars.
+A JSON array is a single document, so you cannot reach row 500 without parsing everything before it.
+`scan_ndjson` exists because newline-delimited JSON is one document per line, which can be read in pieces.
+
+So a new reader here should map to a `scan_*` function.
+Anything that can only be read eagerly belongs in the caller's code, where the cost is visible, rather than behind an interface whose other members are lazy.
+Nothing stops you passing an eagerly-read `DataFrame` to `schema.validate`; the boundary is about what this module promises.
+
+Checked against Polars 1.43.
+
 ## Usage Examples
 
 ### Reading CSV with String Types (Recommended)

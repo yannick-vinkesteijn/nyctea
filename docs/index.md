@@ -153,7 +153,7 @@ Verified against Pandera 0.29.0 · Patito 0.8.6 · Dataframely 2.7.0 · Great Ex
 |--|:------:|:-----------:|:-----------:|:--------------:|
 | Polars-native | :material-check: | Partial (multi-backend) | :material-check: | :material-check: (Polars-only) |
 | LazyFrame accepted | :material-check: | Partial¹ | Partial | :material-check: (`eager=False`) |
-| True out-of-core / streaming | :material-check: | :material-close: | :material-close: | :material-close: (deferred²) |
+| True out-of-core / streaming | Partial³ | :material-close: | :material-close: | :material-close: (deferred²) |
 | Validator registry (Polars) | :material-check: | :material-close: (pandas only) | :material-close: | :material-close: |
 | Composable pipeline phases | :material-check: | :material-close: | :material-close: | :material-close: |
 | Parsers on Polars backend | :material-check: | :material-close: (pandas only) | :material-close: | :material-close: |
@@ -162,6 +162,8 @@ Verified against Pandera 0.29.0 · Patito 0.8.6 · Dataframely 2.7.0 · Great Ex
     ¹ Pandera `LazyFrame` requires `PANDERA_VALIDATION_DEPTH=SCHEMA_AND_DATA` for full data validation, which forces `collect()`. "Lazy validation" in Pandera means deferred error collection, not lazy execution.
 
     ² Dataframely `eager=False` defers validation to `collect()` time. Data must still fit in memory.
+
+    ³ Nyctea's phases stay lazy and its aggregates are reductions, which stream. Two things fall short of the goal: the error report materialises the rows that failed, and there is no `sink_parquet` output path yet, so writing a validated frame still collects it. The comparison holds in that the other three require materialising everything.
 
     Great Expectations 1.15 has no Polars support. The community request was closed as "not planned" in August 2024.
 
