@@ -17,7 +17,10 @@ Schema-aware data reading functions.
 ## What belongs here
 
 `nyctea.ingest` wraps sources Polars can scan.
-`read_csv` and `read_parquet` map to `scan_csv` and `scan_parquet`, so nothing is read until the query runs, and the out-of-core claim rests on that.
+With `lazy` resolved to true, `read_csv` and `read_parquet` map to `scan_csv` and `scan_parquet`.
+Those read only what they need to resolve the schema, such as a CSV header or a Parquet footer, and defer reading the data until the query runs.
+The out-of-core claim rests on that.
+With `lazy=False` they call `read_csv` and `read_parquet`, which load the whole file.
 
 Polars can scan these, so a reader for any of them would fit:
 

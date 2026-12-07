@@ -163,7 +163,7 @@ Verified against Pandera 0.29.0 · Patito 0.8.6 · Dataframely 2.7.0 · Great Ex
 
     ² Dataframely `eager=False` defers validation to `collect()` time. Data must still fit in memory.
 
-    ³ Nyctea's phases stay lazy and its aggregates are reductions, which stream. Two things fall short of the goal: the error report materialises the rows that failed, and there is no `sink_parquet` output path yet, so writing a validated frame still collects it. The comparison holds in that the other three require materialising everything.
+    ³ Nyctea's phases stay lazy and its aggregates are reductions, which stream. It falls short in two places. The `rows` and `cells` error reports materialise the indices or values of failing rows, and Nyctea has no helper of its own for writing output, although `result.data.sink_parquet(...)` already streams the validated frame to disk. The comparison holds in that the other three require materialising everything.
 
     Great Expectations 1.15 has no Polars support. The community request was closed as "not planned" in August 2024.
 

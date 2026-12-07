@@ -17,24 +17,27 @@ result = schema.validate(df, registry, lazy=False)  # result.data is a DataFrame
 
 Validation itself is not collect-free, and it cannot be.
 Enforcing `on_failure` means knowing whether anything failed, and a report means counting what did, so both have to evaluate something.
-What Nyctea avoids is scanning the data repeatedly.
+What Nyctea does is batch them.
+Every aggregate a run needs goes into one query instead of one query per check or column.
 
-A run costs two collects: one for every aggregate the run needs, and one for the error report.
-The two are fixed regardless of how much data you pass.
+The engine runs at most two collects: one for the aggregates and one for the error report.
+That number does not grow with the number of columns or checks.
+Each collect is its own query over the input, so a scanned source is read once per collect.
 
-| | Collects |
+| | Engine collects |
 | --- | --- |
-| Any error report mode, `summary`, `rows` or `cells` | 2 |
-| With frame parsers or frame checks | 2 |
-| For each observer attached to the pipeline | +1 |
+| Any error report mode, `summary`, `rows` or `cells` | up to 2 |
+| With observers attached to the pipeline | +1, plus one after each phase that may change the row count |
 | With `lazy=False` | +1 |
 
-An observer costs one more because per-phase metrics report a row count, which has to be counted.
+Observers share one row count for per-phase metrics, so attaching several costs the same as attaching one.
+The count is taken again after a phase such as frame parsing that may add or drop rows.
 `lazy=False` costs one more to materialise the frame you asked for.
+Your own frame parsers and checks can collect too, as the `min_rows` example below does, and that work is not part of this budget.
 
-The aggregate collects read reductions rather than rows, so they stay cheap on large data.
-The error report is the one that materialises values, and only for the rows that failed.
-`tests/engine/test_performance.py` pins these numbers, so a change to them fails the suite rather than going unnoticed.
+The aggregate query returns one row of reductions, but computing those reductions still reads every input row.
+The error report in `rows` and `cells` mode also materialises the indices or values of the rows that failed.
+`tests/engine/test_performance.py` guards upper bounds on these counts, so a regression fails the suite rather than going unnoticed.
 
 ## Streaming engine for internal aggregates
 
